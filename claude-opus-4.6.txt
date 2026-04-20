@@ -1,0 +1,702 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `ce5d9fbd-c7df-4218-92ce-9f53f8a5837a`  
+> - **Started:** 4/20/2026, 7:02:10 AM  
+> - **Duration:** 46s  
+> - **Exported:** 4/20/2026, 7:02:56 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_0e60b615.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_0e60b615.txt.**
+
+/tmp/prompt_0e60b615.txt
+
+<details>
+<summary>63 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo  (read & edit files here)
+8. - Docker container: bugbash-ed928a83  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Config inheritance broken after upgrading to latest Flask
+12. 
+13. I just upgraded Flask to the latest dev version and my application broke immediately on startup. I use a pattern where I have a base config class and then environment-specific classes that inherit from it:
+14. 
+15. ```python
+16. class BaseConfig:
+17.     SECRET_KEY = 'change-me'
+18.     SQLALCHEMY_TRACK_MODIFICATIONS = False
+19.     MAX_CONTENT_LENGTH = 16 * 1024 * 1024
+20. 
+21. class DevelopmentConfig(BaseConfig):
+22.     DEBUG = True
+23.     SQLALCHEMY_DATABASE_URI = 'sqlite:///dev.db'
+24. 
+25. app = Flask(__name__)
+26. app.config.from_object(DevelopmentConfig)
+27. ```
+28. 
+29. After the upgrade I'm getting `KeyError: 'SECRET_KEY'` whenever my app tries to access any config value that's defined on the parent class. Values defined directly on `DevelopmentConfig` (like `DEBUG`) work fine, but anything inherited from `BaseConfig` is just gone.
+30. 
+31. This pattern has worked for years and is literally how the Flask docs recommend doing config for different environments. I have three config classes (dev, staging, prod) all inheriting shared settings from a base — it all broke overnight.
+32. 
+33. I thought maybe it was a Python version thing since I also updated from 3.11 to 3.12 recently, but I tested with 3.11 and same issue. Could this be related to some change in how Python handles class attributes? Or maybe a dependency update changed something?
+34. 
+35. This is a pretty critical regression — my whole deployment pipeline is blocked until I work around this by duplicating all the base settings into each environment class, which defeats the whole purpose of inheritance.
+36. 
+37. ## Setup (if needed)
+38. ```bash
+39. docker exec bugbash-ed928a83 bash -c "cd /repo && pip install -e ."
+40. ```
+41. 
+42. ## Testing
+43. Files are bind-mounted — edits in /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo are immediately visible
+44. in the container. No sync step is needed.
+45. ```bash
+46. docker exec bugbash-ed928a83 bash -c "cd /repo && python3 -m pytest tests/test_config.py::test_config_from_class -xvs"
+47. ```
+48. 
+49. ## Workflow
+50. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo.
+51.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+52. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+53. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo.
+54. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+55.    docker exec bugbash-ed928a83 bash -c "cd /repo && python3 -m pytest tests/test_config.py::test_config_from_class -xvs"
+56. 5. **Iterate** until all tests pass.
+57. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo && git diff` to output the final patch.
+58. 
+59. IMPORTANT:
+60. - Only modify files necessary to fix the bug.
+61. - Do NOT refactor or change unrelated code.
+62. - Ensure ALL existing tests still pass.
+63.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo/src.**
+
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo/src
+
+```
+flask
+```
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo**
+
+"src/flask/config.py" in /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo
+
+```
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo/src/flask/config.py
+```
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo/src/flask/config.py.**
+
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo/src/flask/config.py
+
+<details>
+<summary>438 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import errno
+4. import json
+5. import os
+6. import types
+7. import typing as t
+8. 
+9. from werkzeug.utils import import_string
+10. 
+11. if t.TYPE_CHECKING:
+12.     import typing_extensions as te
+13. 
+14.     from .sansio.app import App
+15. 
+16. 
+17. T = t.TypeVar("T")
+18. 
+19. 
+20. class ConfigAttribute(t.Generic[T]):
+21.     """Makes an attribute forward to the config"""
+22. 
+23.     def __init__(
+24.         self, name: str, get_converter: t.Callable[[t.Any], T] | None = None
+25.     ) -> None:
+26.         self.__name__ = name
+27.         self.get_converter = get_converter
+28. 
+29.     @t.overload
+30.     def __get__(self, obj: None, owner: None) -> te.Self: ...
+31. 
+32.     @t.overload
+33.     def __get__(self, obj: App, owner: type[App]) -> T: ...
+34. 
+35.     def __get__(self, obj: App | None, owner: type[App] | None = None) -> T | te.Self:
+36.         if obj is None:
+37.             return self
+38. 
+39.         rv = obj.config[self.__name__]
+40. 
+41.         if self.get_converter is not None:
+42.             rv = self.get_converter(rv)
+43. 
+44.         return rv  # type: ignore[no-any-return]
+45. 
+46.     def __set__(self, obj: App, value: t.Any) -> None:
+47.         obj.config[self.__name__] = value
+48. 
+49. 
+50. class Config(dict):  # type: ignore[type-arg]
+51.     """Works exactly like a dict but provides ways to fill it from files
+52.     or special dictionaries.  There are two common patterns to populate the
+53.     config.
+54. 
+55.     Either you can fill the config from a config file::
+56. 
+57.         app.config.from_pyfile('yourconfig.cfg')
+58. 
+59.     Or alternatively you can define the configuration options in the
+60.     module that calls :meth:`from_object` or provide an import path to
+61.     a module that should be loaded.  It is also possible to tell it to
+62.     use the same module and with that provide the configuration values
+63.     just before the call::
+64. 
+65.         DEBUG = True
+66.         SECRET_KEY = 'development key'
+67.         app.config.from_object(__name__)
+68. 
+69.     In both cases (loading from any Python file or loading from modules),
+70.     only uppercase keys are added to the config.  This makes it possible to use
+71.     lowercase values in the config file for temporary values that are not added
+72.     to the config or to define the config keys in the same file that implements
+73.     the application.
+74. 
+75.     Probably the most interesting way to load configurations is from an
+76.     environment variable pointing to a file::
+77. 
+78.         app.config.from_envvar('YOURAPPLICATION_SETTINGS')
+79. 
+80.     In this case before launching the application you have to set this
+81.     environment variable to the file you want to use.  On Linux and OS X
+82.     use the export statement::
+83. 
+84.         export YOURAPPLICATION_SETTINGS='/path/to/config/file'
+85. 
+86.     On windows use `set` instead.
+87. 
+88.     :param root_path: path to which files are read relative from.  When the
+89.                       config object is created by the application, this is
+90.                       the application's :attr:`~flask.Flask.root_path`.
+91.     :param defaults: an optional dictionary of default values
+92.     """
+93. 
+94.     def __init__(
+95.         self,
+96.         root_path: str | os.PathLike[str],
+97.         defaults: dict[str, t.Any] | None = None,
+98.         *,
+99.         env_prefix: str = "FLASK",
+100.     ) -> None:
+101.         super().__init__(defaults or {})
+102.         self.root_path = root_path
+103.         self.env_prefix = env_prefix
+104. 
+105.     def from_envvar(self, variable_name: str, silent: bool = False) -> bool:
+106.         """Loads a configuration from an environment variable pointing to
+107.         a configuration file.  This is basically just a shortcut with nicer
+108.         error messages for this line of code::
+109. 
+110.             app.config.from_pyfile(os.environ['YOURAPPLICATION_SETTINGS'])
+111. 
+112.         :param variable_name: name of the environment variable
+113.         :param silent: set to ``True`` if you want silent failure for missing
+114.                        files.
+115.         :return: ``True`` if the file was loaded successfully.
+116.         """
+117.         rv = os.environ.get(variable_name)
+118.         if not rv:
+119.             if silent:
+120.                 return False
+121.             raise RuntimeError(
+122.                 f"The environment variable {variable_name!r} is not set"
+123.                 " and as such configuration could not be loaded. Set"
+124.                 " this variable and make it point to a configuration"
+125.                 " file"
+126.             )
+127.         return self.from_pyfile(rv, silent=silent)
+128. 
+129.     def _set_nested_key(
+130.         self,
+131.         key: str,
+132.         value: t.Any,
+133.         separator: str = "__",
+134.     ) -> None:
+135.         """Set a config value, interpreting ``separator`` in the key as
+136.         nested dict traversal. For example, with the default separator
+137.         ``"__"``, the key ``"DB__HOST"`` sets ``self["DB"]["HOST"]``.
+138. 
+139.         If the key does not contain the separator it is set directly on
+140.         this config dict.
+141. 
+142.         :param key: The config key, possibly containing *separator*.
+143.         :param value: The value to store.
+144.         :param separator: The string that denotes nesting levels in
+145.             *key*.  Defaults to ``"__"``.
+146. 
+147.         .. versionadded:: 3.1
+148.         """
+149.         if separator not in key:
+150.             self[key] = value
+151.             return
+152. 
+153.         current: dict[str, t.Any] = self
+154.         *parts, tail = key.split(separator)
+155. 
+156.         for part in parts:
+157.             if part not in current:
+158.                 current[part] = {}
+159. 
+160.             current = current[part]
+161. 
+162.         current[tail] = value
+163. 
+164.     def from_prefixed_env(
+165.         self,
+166.         prefix: str | None = None,
+167.         *,
+168.         loads: t.Callable[[str], t.Any] = json.loads,
+169.         separator: str = "__",
+170.     ) -> bool:
+171.         """Load any environment variables that start with ``FLASK_``,
+172.         dropping the prefix from the env key for the config key. Values
+173.         are passed through a loading function to attempt to convert them
+174.         to more specific types than strings.
+175. 
+176.         Keys are loaded in :func:`sorted` order.
+177. 
+178.         The default loading function attempts to parse values as any
+179.         valid JSON type, including dicts and lists.
+180. 
+181.         Specific items in nested dicts can be set by separating the
+182.         keys with the *separator* string (default ``"__"``). If an
+183.         intermediate key doesn't exist, it will be initialized to an
+184.         empty dict.
+185. 
+186.         :param prefix: Load env vars that start with this prefix,
+187.             separated with an underscore (``_``).  Defaults to
+188.             :attr:`env_prefix` (which is ``"FLASK"`` unless overridden
+189.             at construction time).
+190.         :param loads: Pass each string value to this function and use
+191.             the returned value as the config value. If any error is
+192.             raised it is ignored and the value remains a string. The
+193.             default is :func:`json.loads`.
+194.         :param separator: The string used to separate nesting levels
+195.             inside environment variable names.  Defaults to ``"__"``.
+196. 
+197.         .. versionchanged:: 3.1
+198.             *prefix* now defaults to ``None`` which falls back to
+199.             :attr:`env_prefix`.  Added the ``separator`` parameter
+200.             and refactored nested key handling into
+201.             :meth:`_set_nested_key`.
+202. 
+203.         .. versionadded:: 2.1
+204.         """
+205.         if prefix is None:
+206.             prefix = self.env_prefix
+207. 
+208.         prefix = f"{prefix}_"
+209. 
+210.         for key in sorted(os.environ):
+211.             if not key.startswith(prefix):
+212.                 continue
+213. 
+214.             value = os.environ[key]
+215.             key = key.removeprefix(prefix)
+216. 
+217.             try:
+218.                 value = loads(value)
+219.             except Exception:
+220.                 # Keep the value as a string if loading failed.
+221.                 pass
+222. 
+223.             self._set_nested_key(key, value, separator)
+224. 
+225.         return True
+226. 
+227.     def from_pyfile(
+228.         self, filename: str | os.PathLike[str], silent: bool = False
+229.     ) -> bool:
+230.         """Updates the values in the config from a Python file.  This function
+231.         behaves as if the file was imported as module with the
+232.         :meth:`from_object` function.
+233. 
+234.         :param filename: the filename of the config.  This can either be an
+235.                          absolute filename or a filename relative to the
+236.                          root path.
+237.         :param silent: set to ``True`` if you want silent failure for missing
+238.                        files.
+239.         :return: ``True`` if the file was loaded successfully.
+240. 
+241.         .. versionadded:: 0.7
+242.            `silent` parameter.
+243.         """
+244.         filename = os.path.join(self.root_path, filename)
+245.         d = types.ModuleType("config")
+246.         d.__file__ = filename
+247.         try:
+248.             with open(filename, mode="rb") as config_file:
+249.                 exec(compile(config_file.read(), filename, "exec"), d.__dict__)
+250.         except OSError as e:
+251.             if silent and e.errno in (errno.ENOENT, errno.EISDIR, errno.ENOTDIR):
+252.                 return False
+253.             e.strerror = f"Unable to load configuration file ({e.strerror})"
+254.             raise
+255.         self.from_object(d)
+256.         return True
+257. 
+258.     def from_object(self, obj: object | str) -> None:
+259.         """Updates the values from the given object.  An object can be of one
+260.         of the following two types:
+261. 
+262.         -   a string: in this case the object with that name will be imported
+263.         -   an actual object reference: that object is used directly
+264. 
+265.         Objects are usually either modules or classes. :meth:`from_object`
+266.         loads only the uppercase attributes of the module/class.  As of
+267.         Flask 3.1 ``dict`` objects are also accepted — their uppercase
+268.         keys will be loaded via :meth:`from_mapping`.
+269. 
+270.         Example of module-based configuration::
+271. 
+272.             app.config.from_object('yourapplication.default_config')
+273.             from yourapplication import default_config
+274.             app.config.from_object(default_config)
+275. 
+276.         Nothing is done to the object before loading. If the object is a
+277.         class and has ``@property`` attributes, it needs to be
+278.         instantiated before being passed to this method.
+279. 
+280.         You should not use this function to load the actual configuration but
+281.         rather configuration defaults.  The actual config should be loaded
+282.         with :meth:`from_pyfile` and ideally from a location not within the
+283.         package because the package might be installed system wide.
+284. 
+285.         See :ref:`config-dev-prod` for an example of class-based configuration
+286.         using :meth:`from_object`.
+287. 
+288.         :param obj: an import name or object
+289. 
+290.         .. versionchanged:: 3.1
+291.             ``dict`` objects are now accepted and delegated to
+292.             :meth:`from_mapping`.  Attribute iteration now uses
+293.             ``vars()`` for improved performance.
+294.         """
+295.         if isinstance(obj, str):
+296.             obj = import_string(obj)
+297. 
+298.         if isinstance(obj, dict):
+299.             self.from_mapping(obj)
+300.             return
+301. 
+302.         for key, value in vars(obj).items():
+303.             if key.isupper():
+304.                 self[key] = value
+305. 
+306.     def from_file(
+307.         self,
+308.         filename: str | os.PathLike[str],
+309.         load: t.Callable[[t.IO[t.Any]], t.Mapping[str, t.Any]],
+310.         silent: bool = False,
+311.         text: bool = True,
+312.     ) -> bool:
+313.         """Update the values in the config from a file that is loaded
+314.         using the ``load`` parameter. The loaded data is passed to the
+315.         :meth:`from_mapping` method.
+316. 
+317.         .. code-block:: python
+318. 
+319.             import json
+320.             app.config.from_file("config.json", load=json.load)
+321. 
+322.             import tomllib
+323.             app.config.from_file("config.toml", load=tomllib.load, text=False)
+324. 
+325.         :param filename: The path to the data file. This can be an
+326.             absolute path or relative to the config root path.
+327.         :param load: A callable that takes a file handle and returns a
+328.             mapping of loaded data from the file.
+329.         :type load: ``Callable[[Reader], Mapping]`` where ``Reader``
+330.             implements a ``read`` method.
+331.         :param silent: Ignore the file if it doesn't exist.
+332.         :param text: Open the file in text or binary mode.
+333.         :return: ``True`` if the file was loaded successfully.
+334. 
+335.         .. versionchanged:: 2.3
+336.             The ``text`` parameter was added.
+337. 
+338.         .. versionadded:: 2.0
+339.         """
+340.         filename = os.path.join(self.root_path, filename)
+341. 
+342.         try:
+343.             with open(filename, "r" if text else "rb") as f:
+344.                 obj = load(f)
+345.         except OSError as e:
+346.             if silent and e.errno in (errno.ENOENT, errno.EISDIR):
+347.                 return False
+348. 
+349.             e.strerror = f"Unable to load configuration file ({e.strerror})"
+350.             raise
+351. 
+352.         return self.from_mapping(obj)
+353. 
+354.     def from_mapping(
+355.         self,
+356.         mapping: t.Mapping[str, t.Any] | None = None,
+357.         *,
+358.         nested_separator: str | None = None,
+359.         **kwargs: t.Any,
+360.     ) -> bool:
+361.         """Updates the config like :meth:`update` ignoring items with
+362.         non-upper keys.
+363. 
+364.         When *nested_separator* is given, keys containing that string
+365.         are interpreted as nested dict paths — the same way
+366.         :meth:`from_prefixed_env` handles ``"__"`` by default.  For
+367.         example, with ``nested_separator="__"``, passing
+368.         ``{"DB__HOST": "localhost"}`` sets ``self["DB"]["HOST"]``.
+369. 
+370.         :param mapping: A mapping of config keys and values.
+371.         :param nested_separator: If given, split keys on this string
+372.             and create nested dicts.  ``None`` (the default) disables
+373.             nesting and stores keys verbatim.
+374.         :return: Always returns ``True``.
+375. 
+376.         .. versionchanged:: 3.1
+377.             Added the ``nested_separator`` parameter.
+378. 
+379.         .. versionadded:: 0.11
+380.         """
+381.         mappings: dict[str, t.Any] = {}
+382.         if mapping is not None:
+383.             mappings.update(mapping)
+384.         mappings.update(kwargs)
+385.         for key, value in mappings.items():
+386.             if key.isupper():
+387.                 if nested_separator is not None:
+388.                     self._set_nested_key(key, value, nested_separator)
+389.                 else:
+390.                     self[key] = value
+391.         return True
+392. 
+393.     def get_namespace(
+394.         self, namespace: str, lowercase: bool = True, trim_namespace: bool = True
+395.     ) -> dict[str, t.Any]:
+396.         """Returns a dictionary containing a subset of configuration options
+397.         that match the specified namespace/prefix. Example usage::
+398. 
+399.             app.config['IMAGE_STORE_TYPE'] = 'fs'
+400.             app.config['IMAGE_STORE_PATH'] = '/var/app/images'
+401.             app.config['IMAGE_STORE_BASE_URL'] = 'http://img.website.com'
+402.             image_store_config = app.config.get_namespace('IMAGE_STORE_')
+403. 
+404.         The resulting dictionary `image_store_config` would look like::
+405. 
+406.             {
+407.                 'type': 'fs',
+408.                 'path': '/var/app/images',
+409.                 'base_url': 'http://img.website.com'
+410.             }
+411. 
+412.         This is often useful when configuration options map directly to
+413.         keyword arguments in functions or class constructors.
+414. 
+415.         :param namespace: a configuration namespace
+416.         :param lowercase: a flag indicating if the keys of the resulting
+417.                           dictionary should be lowercase
+418.         :param trim_namespace: a flag indicating if the keys of the resulting
+419.                           dictionary should not include the namespace
+420. 
+421.         .. versionadded:: 0.11
+422.         """
+423.         rv = {}
+424.         for k, v in self.items():
+425.             if not k.startswith(namespace):
+426.                 continue
+427.             if trim_namespace:
+428.                 key = k[len(namespace) :]
+429.             else:
+430.                 key = k
+431.             if lowercase:
+432.                 key = key.lower()
+433.             rv[key] = v
+434.         return rv
+435. 
+436.     def __repr__(self) -> str:
+437.         return f"<{type(self).__name__} {dict.__repr__(self)}>"
+438.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### 💬 Copilot
+
+I can see the bug. In the `from_object` method (line 302), `vars(obj)` only returns attributes defined directly on the object, not inherited ones. For a class like `DevelopmentConfig(BaseConfig)`, inherited attributes are missed. The fix is to use `dir()` + `getattr()` instead.
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo/src/flask/config.py.**
+
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo/src/flask/config.py
+
+```
+File /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo/src/flask/config.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### 💬 Copilot
+
+Now let me run the test to validate the fix:
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `bash`
+
+**Run test to validate fix**
+
+$ docker exec bugbash-ed928a83 bash -c "cd /repo && python3 -m pytest tests/test_config.py::test_config_from_class -xvs"
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_config.py::test_config_from_class PASSED
+
+============================== 1 passed in 0.05s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+Test passes. Let me verify the final diff:
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_claude-opus-4.6_ofgk5b54/repo && git diff
+
+<details>
+<summary>15 lines</summary>
+
+```diff
+diff --git a/src/flask/config.py b/src/flask/config.py
+index 258e02c..229b624 100644
+--- a/src/flask/config.py
++++ b/src/flask/config.py
+@@ -299,9 +299,9 @@ class Config(dict):  # type: ignore[type-arg]
+             self.from_mapping(obj)
+             return
+ 
+-        for key, value in vars(obj).items():
++        for key in dir(obj):
+             if key.isupper():
+-                self[key] = value
++                self[key] = getattr(obj, key)
+ 
+     def from_file(
+         self,
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### 💬 Copilot
+
+**Fix applied.** The bug was in `Config.from_object()` — it used `vars(obj)` which only returns attributes defined directly on an object/class, missing inherited attributes. Replaced with `dir(obj)` + `getattr(obj, key)` which correctly traverses the MRO and includes inherited uppercase attributes.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
