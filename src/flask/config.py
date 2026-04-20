@@ -299,9 +299,9 @@ class Config(dict):  # type: ignore[type-arg]
             self.from_mapping(obj)
             return
 
-        for key, value in vars(obj).items():
+        for key in dir(obj):
             if key.isupper():
-                self[key] = value
+                self[key] = getattr(obj, key)
 
     def from_file(
         self,
