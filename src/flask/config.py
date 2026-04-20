@@ -289,8 +289,7 @@ class Config(dict):  # type: ignore[type-arg]
 
         .. versionchanged:: 3.1
             ``dict`` objects are now accepted and delegated to
-            :meth:`from_mapping`.  Attribute iteration now uses
-            ``vars()`` for improved performance.
+            :meth:`from_mapping`.
         """
         if isinstance(obj, str):
             obj = import_string(obj)
@@ -299,9 +298,9 @@ class Config(dict):  # type: ignore[type-arg]
             self.from_mapping(obj)
             return
 
-        for key, value in vars(obj).items():
+        for key in dir(obj):
             if key.isupper():
-                self[key] = value
+                self[key] = getattr(obj, key)
 
     def from_file(
         self,

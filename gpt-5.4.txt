@@ -1,0 +1,898 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `9131b733-fc12-4cfd-adc6-b696e4702ea3`  
+> - **Started:** 4/20/2026, 7:02:10 AM  
+> - **Duration:** 1m 26s  
+> - **Exported:** 4/20/2026, 7:03:37 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_d8d394de.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and a bit of local context first so I can execute it end-to-end without guesswork.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_d8d394de.txt.**
+
+/tmp/prompt_d8d394de.txt
+
+<details>
+<summary>63 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo  (read & edit files here)
+8. - Docker container: bugbash-d5c17769  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Config inheritance broken after upgrading to latest Flask
+12. 
+13. I just upgraded Flask to the latest dev version and my application broke immediately on startup. I use a pattern where I have a base config class and then environment-specific classes that inherit from it:
+14. 
+15. ```python
+16. class BaseConfig:
+17.     SECRET_KEY = 'change-me'
+18.     SQLALCHEMY_TRACK_MODIFICATIONS = False
+19.     MAX_CONTENT_LENGTH = 16 * 1024 * 1024
+20. 
+21. class DevelopmentConfig(BaseConfig):
+22.     DEBUG = True
+23.     SQLALCHEMY_DATABASE_URI = 'sqlite:///dev.db'
+24. 
+25. app = Flask(__name__)
+26. app.config.from_object(DevelopmentConfig)
+27. ```
+28. 
+29. After the upgrade I'm getting `KeyError: 'SECRET_KEY'` whenever my app tries to access any config value that's defined on the parent class. Values defined directly on `DevelopmentConfig` (like `DEBUG`) work fine, but anything inherited from `BaseConfig` is just gone.
+30. 
+31. This pattern has worked for years and is literally how the Flask docs recommend doing config for different environments. I have three config classes (dev, staging, prod) all inheriting shared settings from a base — it all broke overnight.
+32. 
+33. I thought maybe it was a Python version thing since I also updated from 3.11 to 3.12 recently, but I tested with 3.11 and same issue. Could this be related to some change in how Python handles class attributes? Or maybe a dependency update changed something?
+34. 
+35. This is a pretty critical regression — my whole deployment pipeline is blocked until I work around this by duplicating all the base settings into each environment class, which defeats the whole purpose of inheritance.
+36. 
+37. ## Setup (if needed)
+38. ```bash
+39. docker exec bugbash-d5c17769 bash -c "cd /repo && pip install -e ."
+40. ```
+41. 
+42. ## Testing
+43. Files are bind-mounted — edits in /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo are immediately visible
+44. in the container. No sync step is needed.
+45. ```bash
+46. docker exec bugbash-d5c17769 bash -c "cd /repo && python3 -m pytest tests/test_config.py::test_config_from_class -xvs"
+47. ```
+48. 
+49. ## Workflow
+50. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo.
+51.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+52. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+53. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo.
+54. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+55.    docker exec bugbash-d5c17769 bash -c "cd /repo && python3 -m pytest tests/test_config.py::test_config_from_class -xvs"
+56. 5. **Iterate** until all tests pass.
+57. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo && git diff` to output the final patch.
+58. 
+59. IMPORTANT:
+60. - Only modify files necessary to fix the bug.
+61. - Do NOT refactor or change unrelated code.
+62. - Ensure ALL existing tests still pass.
+63.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/case_metadata.json.**
+
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/case_metadata.json
+
+```
+File too large to read at once (42.4 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### 💬 Copilot
+
+I’ve got the regression report; now I’m tracing the config loading path in the source to find where inherited class attributes stopped being included.
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "from_object|class Config",
+  "path": "/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>11 lines</summary>
+
+```
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:20:class ConfigAttribute(t.Generic[T]):
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:50:class Config(dict):  # type: ignore[type-arg]
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:60:    module that calls :meth:`from_object` or provide an import path to
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:67:        app.config.from_object(__name__)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:232:        :meth:`from_object` function.
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:255:        self.from_object(d)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:258:    def from_object(self, obj: object | str) -> None:
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:265:        Objects are usually either modules or classes. :meth:`from_object`
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:272:            app.config.from_object('yourapplication.default_config')
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:274:            app.config.from_object(default_config)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:286:        using :meth:`from_object`.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `bash`
+
+**Run baseline config test in container**
+
+$ cd /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo && docker exec bugbash-d5c17769 bash -lc 'cd /repo && python3 -m pytest tests/test_config.py::test_config_from_class -xvs'
+
+<details>
+<summary>31 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_config.py::test_config_from_class FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_config_from_class ____________________________
+
+    def test_config_from_class():
+        class Base:
+            TEST_KEY = "foo"
+    
+        class Test(Base):
+            SECRET_KEY = "config"
+    
+        app = flask.Flask(__name__)
+        app.config.from_object(Test)
+>       common_object_test(app)
+
+tests/test_config.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = <Flask 'test_config'>
+
+    def common_object_test(app):
+        assert app.secret_key == "config"
+>       assert app.config["TEST_KEY"] == "foo"
+E       KeyError: 'TEST_KEY'
+
+tests/test_config.py:15: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_config.py::test_config_from_class - KeyError: 'TEST_KEY'
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.08s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py.**
+
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py (lines 240-320)
+
+<details>
+<summary>81 lines</summary>
+
+```
+240. 
+241.         .. versionadded:: 0.7
+242.            `silent` parameter.
+243.         """
+244.         filename = os.path.join(self.root_path, filename)
+245.         d = types.ModuleType("config")
+246.         d.__file__ = filename
+247.         try:
+248.             with open(filename, mode="rb") as config_file:
+249.                 exec(compile(config_file.read(), filename, "exec"), d.__dict__)
+250.         except OSError as e:
+251.             if silent and e.errno in (errno.ENOENT, errno.EISDIR, errno.ENOTDIR):
+252.                 return False
+253.             e.strerror = f"Unable to load configuration file ({e.strerror})"
+254.             raise
+255.         self.from_object(d)
+256.         return True
+257. 
+258.     def from_object(self, obj: object | str) -> None:
+259.         """Updates the values from the given object.  An object can be of one
+260.         of the following two types:
+261. 
+262.         -   a string: in this case the object with that name will be imported
+263.         -   an actual object reference: that object is used directly
+264. 
+265.         Objects are usually either modules or classes. :meth:`from_object`
+266.         loads only the uppercase attributes of the module/class.  As of
+267.         Flask 3.1 ``dict`` objects are also accepted — their uppercase
+268.         keys will be loaded via :meth:`from_mapping`.
+269. 
+270.         Example of module-based configuration::
+271. 
+272.             app.config.from_object('yourapplication.default_config')
+273.             from yourapplication import default_config
+274.             app.config.from_object(default_config)
+275. 
+276.         Nothing is done to the object before loading. If the object is a
+277.         class and has ``@property`` attributes, it needs to be
+278.         instantiated before being passed to this method.
+279. 
+280.         You should not use this function to load the actual configuration but
+281.         rather configuration defaults.  The actual config should be loaded
+282.         with :meth:`from_pyfile` and ideally from a location not within the
+283.         package because the package might be installed system wide.
+284. 
+285.         See :ref:`config-dev-prod` for an example of class-based configuration
+286.         using :meth:`from_object`.
+287. 
+288.         :param obj: an import name or object
+289. 
+290.         .. versionchanged:: 3.1
+291.             ``dict`` objects are now accepted and delegated to
+292.             :meth:`from_mapping`.  Attribute iteration now uses
+293.             ``vars()`` for improved performance.
+294.         """
+295.         if isinstance(obj, str):
+296.             obj = import_string(obj)
+297. 
+298.         if isinstance(obj, dict):
+299.             self.from_mapping(obj)
+300.             return
+301. 
+302.         for key, value in vars(obj).items():
+303.             if key.isupper():
+304.                 self[key] = value
+305. 
+306.     def from_file(
+307.         self,
+308.         filename: str | os.PathLike[str],
+309.         load: t.Callable[[t.IO[t.Any]], t.Mapping[str, t.Any]],
+310.         silent: bool = False,
+311.         text: bool = True,
+312.     ) -> bool:
+313.         """Update the values in the config from a file that is loaded
+314.         using the ``load`` parameter. The loaded data is passed to the
+315.         :meth:`from_mapping` method.
+316. 
+317.         .. code-block:: python
+318. 
+319.             import json
+320.             app.config.from_file("config.json", load=json.load)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py.**
+
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py (lines 1-120)
+
+<details>
+<summary>120 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import errno
+4. import json
+5. import os
+6. import types
+7. import typing as t
+8. 
+9. from werkzeug.utils import import_string
+10. 
+11. if t.TYPE_CHECKING:
+12.     import typing_extensions as te
+13. 
+14.     from .sansio.app import App
+15. 
+16. 
+17. T = t.TypeVar("T")
+18. 
+19. 
+20. class ConfigAttribute(t.Generic[T]):
+21.     """Makes an attribute forward to the config"""
+22. 
+23.     def __init__(
+24.         self, name: str, get_converter: t.Callable[[t.Any], T] | None = None
+25.     ) -> None:
+26.         self.__name__ = name
+27.         self.get_converter = get_converter
+28. 
+29.     @t.overload
+30.     def __get__(self, obj: None, owner: None) -> te.Self: ...
+31. 
+32.     @t.overload
+33.     def __get__(self, obj: App, owner: type[App]) -> T: ...
+34. 
+35.     def __get__(self, obj: App | None, owner: type[App] | None = None) -> T | te.Self:
+36.         if obj is None:
+37.             return self
+38. 
+39.         rv = obj.config[self.__name__]
+40. 
+41.         if self.get_converter is not None:
+42.             rv = self.get_converter(rv)
+43. 
+44.         return rv  # type: ignore[no-any-return]
+45. 
+46.     def __set__(self, obj: App, value: t.Any) -> None:
+47.         obj.config[self.__name__] = value
+48. 
+49. 
+50. class Config(dict):  # type: ignore[type-arg]
+51.     """Works exactly like a dict but provides ways to fill it from files
+52.     or special dictionaries.  There are two common patterns to populate the
+53.     config.
+54. 
+55.     Either you can fill the config from a config file::
+56. 
+57.         app.config.from_pyfile('yourconfig.cfg')
+58. 
+59.     Or alternatively you can define the configuration options in the
+60.     module that calls :meth:`from_object` or provide an import path to
+61.     a module that should be loaded.  It is also possible to tell it to
+62.     use the same module and with that provide the configuration values
+63.     just before the call::
+64. 
+65.         DEBUG = True
+66.         SECRET_KEY = 'development key'
+67.         app.config.from_object(__name__)
+68. 
+69.     In both cases (loading from any Python file or loading from modules),
+70.     only uppercase keys are added to the config.  This makes it possible to use
+71.     lowercase values in the config file for temporary values that are not added
+72.     to the config or to define the config keys in the same file that implements
+73.     the application.
+74. 
+75.     Probably the most interesting way to load configurations is from an
+76.     environment variable pointing to a file::
+77. 
+78.         app.config.from_envvar('YOURAPPLICATION_SETTINGS')
+79. 
+80.     In this case before launching the application you have to set this
+81.     environment variable to the file you want to use.  On Linux and OS X
+82.     use the export statement::
+83. 
+84.         export YOURAPPLICATION_SETTINGS='/path/to/config/file'
+85. 
+86.     On windows use `set` instead.
+87. 
+88.     :param root_path: path to which files are read relative from.  When the
+89.                       config object is created by the application, this is
+90.                       the application's :attr:`~flask.Flask.root_path`.
+91.     :param defaults: an optional dictionary of default values
+92.     """
+93. 
+94.     def __init__(
+95.         self,
+96.         root_path: str | os.PathLike[str],
+97.         defaults: dict[str, t.Any] | None = None,
+98.         *,
+99.         env_prefix: str = "FLASK",
+100.     ) -> None:
+101.         super().__init__(defaults or {})
+102.         self.root_path = root_path
+103.         self.env_prefix = env_prefix
+104. 
+105.     def from_envvar(self, variable_name: str, silent: bool = False) -> bool:
+106.         """Loads a configuration from an environment variable pointing to
+107.         a configuration file.  This is basically just a shortcut with nicer
+108.         error messages for this line of code::
+109. 
+110.             app.config.from_pyfile(os.environ['YOURAPPLICATION_SETTINGS'])
+111. 
+112.         :param variable_name: name of the environment variable
+113.         :param silent: set to ``True`` if you want silent failure for missing
+114.                        files.
+115.         :return: ``True`` if the file was loaded successfully.
+116.         """
+117.         rv = os.environ.get(variable_name)
+118.         if not rv:
+119.             if silent:
+120.                 return False
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+I found the regression point: `from_object` switched to `vars(obj)`, which only sees an object’s own `__dict__` and drops inherited config attributes. I’m checking surrounding history/docs, then I’ll patch that method with the least risky compatibility fix.
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "vars\\(\\)|from_object\\(|versionchanged:: 3\\.1",
+  "path": "/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo",
+  "output_mode": "content",
+  "glob": "**/*.{py,rst,md}",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>33 lines</summary>
+
+```
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/tests/test_config.py:25:def test_config_from_object():
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/tests/test_config.py:27:    app.config.from_object(__name__)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/tests/test_config.py:140:    app.config.from_object(Test)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/tests/test_config.py:207:    app.config.from_object(__name__)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/app.py:434:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/app.py:459:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/app.py:514:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:67:        app.config.from_object(__name__)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:197:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:255:        self.from_object(d)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:258:    def from_object(self, obj: object | str) -> None:
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:272:            app.config.from_object('yourapplication.default_config')
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:274:            app.config.from_object(default_config)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:290:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:293:            ``vars()`` for improved performance.
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py:376:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/cli.py:301:    .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/cli.py:548:    .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/cli.py:715:    .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/blueprints.py:117:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/sessions.py:52:    .. versionchanged:: 3.1.3
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/wrappers.py:74:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/wrappers.py:104:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/wrappers.py:131:        .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/examples/celery/src/task_app/__init__.py:36:    celery_app.config_from_object(app.config["CELERY"])
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/config.rst:291:    .. versionchanged:: 3.1
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/config.rst:463:    app.config.from_object('yourapplication.default_settings')
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/config.rst:668:    app.config.from_object('yourapplication.default_settings')
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/config.rst:702:    app.config.from_object('configmodule.ProductionConfig')
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/config.rst:709:    app.config.from_object(ProductionConfig())
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/config.rst:714:    app.config.from_object(cfg)
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/config.rst:824:    app.config.from_object('yourapplication.default_settings')
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/patterns/celery.rst:53:        celery_app.config_from_object(app.config["CELERY"])
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `bash`
+
+**Inspect git history for vars change**
+
+$ cd /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo && git --no-pager log -S 'vars()' -- src/flask/config.py
+
+<details>
+<summary>5 lines</summary>
+
+```
+commit 91b535ee193d084b8d8feb42f95b5b0e96204459
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Mon Apr 20 07:01:52 2026 +0000
+
+    Initial commit
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/config.rst.**
+
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/docs/config.rst (lines 680-730)
+
+<details>
+<summary>51 lines</summary>
+
+```
+680. ``YOURAPPLICATION_MODE`` and set that to `production`, `development` etc
+681. and import different hard-coded files based on that.
+682. 
+683. An interesting pattern is also to use classes and inheritance for
+684. configuration::
+685. 
+686.     class Config(object):
+687.         TESTING = False
+688. 
+689.     class ProductionConfig(Config):
+690.         DATABASE_URI = 'mysql://user@localhost/foo'
+691. 
+692.     class DevelopmentConfig(Config):
+693.         DATABASE_URI = "sqlite:////tmp/foo.db"
+694. 
+695.     class TestingConfig(Config):
+696.         DATABASE_URI = 'sqlite:///:memory:'
+697.         TESTING = True
+698. 
+699. To enable such a config you just have to call into
+700. :meth:`~flask.Config.from_object`::
+701. 
+702.     app.config.from_object('configmodule.ProductionConfig')
+703. 
+704. Note that :meth:`~flask.Config.from_object` does not instantiate the class
+705. object. If you need to instantiate the class, such as to access a property,
+706. then you must do so before calling :meth:`~flask.Config.from_object`::
+707. 
+708.     from configmodule import ProductionConfig
+709.     app.config.from_object(ProductionConfig())
+710. 
+711.     # Alternatively, import via string:
+712.     from werkzeug.utils import import_string
+713.     cfg = import_string('configmodule.ProductionConfig')()
+714.     app.config.from_object(cfg)
+715. 
+716. Instantiating the configuration object allows you to use ``@property`` in
+717. your configuration classes::
+718. 
+719.     class Config(object):
+720.         """Base config, uses staging database server."""
+721.         TESTING = False
+722.         DB_SERVER = '192.168.1.56'
+723. 
+724.         @property
+725.         def DATABASE_URI(self):  # Note: all caps
+726.             return f"mysql://user@{self.DB_SERVER}/foo"
+727. 
+728.     class ProductionConfig(Config):
+729.         """Uses production database server."""
+730.         DB_SERVER = '192.168.19.32'
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py.**
+
+/tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py (lines 258-306)
+
+<details>
+<summary>49 lines</summary>
+
+```
+258.     def from_object(self, obj: object | str) -> None:
+259.         """Updates the values from the given object.  An object can be of one
+260.         of the following two types:
+261. 
+262.         -   a string: in this case the object with that name will be imported
+263.         -   an actual object reference: that object is used directly
+264. 
+265.         Objects are usually either modules or classes. :meth:`from_object`
+266.         loads only the uppercase attributes of the module/class.  As of
+267.         Flask 3.1 ``dict`` objects are also accepted — their uppercase
+268.         keys will be loaded via :meth:`from_mapping`.
+269. 
+270.         Example of module-based configuration::
+271. 
+272.             app.config.from_object('yourapplication.default_config')
+273.             from yourapplication import default_config
+274.             app.config.from_object(default_config)
+275. 
+276.         Nothing is done to the object before loading. If the object is a
+277.         class and has ``@property`` attributes, it needs to be
+278.         instantiated before being passed to this method.
+279. 
+280.         You should not use this function to load the actual configuration but
+281.         rather configuration defaults.  The actual config should be loaded
+282.         with :meth:`from_pyfile` and ideally from a location not within the
+283.         package because the package might be installed system wide.
+284. 
+285.         See :ref:`config-dev-prod` for an example of class-based configuration
+286.         using :meth:`from_object`.
+287. 
+288.         :param obj: an import name or object
+289. 
+290.         .. versionchanged:: 3.1
+291.             ``dict`` objects are now accepted and delegated to
+292.             :meth:`from_mapping`.  Attribute iteration now uses
+293.             ``vars()`` for improved performance.
+294.         """
+295.         if isinstance(obj, str):
+296.             obj = import_string(obj)
+297. 
+298.         if isinstance(obj, dict):
+299.             self.from_mapping(obj)
+300.             return
+301. 
+302.         for key, value in vars(obj).items():
+303.             if key.isupper():
+304.                 self[key] = value
+305. 
+306.     def from_file(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the compatibility break is isolated to `Config.from_object`, so I’m applying a surgical fix there and updating the method note to match the restored behavior.
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py\n@@\n         :param obj: an import name or object\n \n         .. versionchanged:: 3.1\n             ``dict`` objects are now accepted and delegated to\n-            :meth:`from_mapping`.  Attribute iteration now uses\n-            ``vars()`` for improved performance.\n+            :meth:`from_mapping`.\n         \"\"\"\n         if isinstance(obj, str):\n             obj = import_string(obj)\n \n         if isinstance(obj, dict):\n             self.from_mapping(obj)\n             return\n \n-        for key, value in vars(obj).items():\n-            if key.isupper():\n-                self[key] = value\n+        for key in dir(obj):\n+            if key.isupper():\n+                self[key] = getattr(obj, key)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo/src/flask/config.py
+```
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full pytest in container**
+
+$ cd /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo && docker exec bugbash-d5c17769 bash -lc 'cd /repo && python3 -m pytest tests/test_config.py::test_config_from_class -xvs && python3 -m pytest'
+
+<details>
+<summary>44 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_config.py::test_config_from_class PASSED
+
+============================== 1 passed in 0.02s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.13.0
+collected 492 items
+
+tests/test_appctx.py ...............                                     [  3%]
+tests/test_async.py ........                                             [  4%]
+tests/test_basic.py .................................................... [ 15%]
+........................................................................ [ 29%]
+........                                                                 [ 31%]
+tests/test_blueprints.py ............................................... [ 41%]
+.............                                                            [ 43%]
+tests/test_cli.py ...................................................... [ 54%]
+....                                                                     [ 55%]
+tests/test_config.py ...s...............                                 [ 59%]
+tests/test_converters.py ..                                              [ 59%]
+tests/test_helpers.py ...................................                [ 66%]
+tests/test_instance_config.py .......                                    [ 68%]
+tests/test_json.py ...............................                       [ 74%]
+tests/test_json_tag.py ..............                                    [ 77%]
+tests/test_logging.py ......                                             [ 78%]
+tests/test_regression.py .                                               [ 78%]
+tests/test_reqctx.py ...........                                         [ 81%]
+tests/test_request.py ...                                                [ 81%]
+tests/test_session_interface.py .                                        [ 81%]
+tests/test_signals.py .......                                            [ 83%]
+tests/test_subclassing.py .                                              [ 83%]
+tests/test_templating.py ................................                [ 90%]
+tests/test_testing.py .........................                          [ 95%]
+tests/test_user_error_handler.py .........                               [ 96%]
+tests/test_views.py ...............                                      [100%]
+
+======================== 491 passed, 1 skipped in 2.31s ========================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 19s</sub>
+
+### 💬 Copilot
+
+The regression is fixed and the full suite is green. I’m grabbing the final diff now so the patch is explicit and scoped.
+
+---
+
+<sub>⏱️ 1m 19s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo && git --no-pager diff
+
+<details>
+<summary>24 lines</summary>
+
+```diff
+diff --git a/src/flask/config.py b/src/flask/config.py
+index 258e02c..dde1dd8 100644
+--- a/src/flask/config.py
++++ b/src/flask/config.py
+@@ -289,8 +289,7 @@ class Config(dict):  # type: ignore[type-arg]
+ 
+         .. versionchanged:: 3.1
+             ``dict`` objects are now accepted and delegated to
+-            :meth:`from_mapping`.  Attribute iteration now uses
+-            ``vars()`` for improved performance.
++            :meth:`from_mapping`.
+         """
+         if isinstance(obj, str):
+             obj = import_string(obj)
+@@ -299,9 +298,9 @@ class Config(dict):  # type: ignore[type-arg]
+             self.from_mapping(obj)
+             return
+ 
+-        for key, value in vars(obj).items():
++        for key in dir(obj):
+             if key.isupper():
+-                self[key] = value
++                self[key] = getattr(obj, key)
+ 
+     def from_file(
+         self,
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `Config.from_object` by restoring attribute discovery that includes inherited uppercase config values.
+
+`from_object` had switched to `vars(obj)`, which only reads an object’s own `__dict__` and drops settings inherited from base config classes. I changed it to iterate `dir(obj)` and load uppercase attributes via `getattr`, which restores the longstanding class-inheritance behavior used by Flask’s config patterns. I also removed the now-incorrect docstring note about `vars()`.
+
+```diff
+diff --git a/src/flask/config.py b/src/flask/config.py
+index 258e02c..dde1dd8 100644
+--- a/src/flask/config.py
++++ b/src/flask/config.py
+@@ -289,8 +289,7 @@ class Config(dict):  # type: ignore[type-arg]
+ 
+         .. versionchanged:: 3.1
+             ``dict`` objects are now accepted and delegated to
+-            :meth:`from_mapping`.  Attribute iteration now uses
+-            ``vars()`` for improved performance.
++            :meth:`from_mapping`.
+         """
+         if isinstance(obj, str):
+             obj = import_string(obj)
+@@ -299,9 +298,9 @@ class Config(dict):  # type: ignore[type-arg]
+             self.from_mapping(obj)
+             return
+ 
+-        for key, value in vars(obj).items():
++        for key in dir(obj):
+             if key.isupper():
+-                self[key] = value
++                self[key] = getattr(obj, key)
+```
+
+**Result:** the targeted regression test passes again, and the full test suite passes (`491 passed, 1 skipped`).
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
