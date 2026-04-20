@@ -1,0 +1,62 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo  (read & edit files here)
+- Docker container: bugbash-d5c17769  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Config inheritance broken after upgrading to latest Flask
+
+I just upgraded Flask to the latest dev version and my application broke immediately on startup. I use a pattern where I have a base config class and then environment-specific classes that inherit from it:
+
+```python
+class BaseConfig:
+    SECRET_KEY = 'change-me'
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024
+
+class DevelopmentConfig(BaseConfig):
+    DEBUG = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///dev.db'
+
+app = Flask(__name__)
+app.config.from_object(DevelopmentConfig)
+```
+
+After the upgrade I'm getting `KeyError: 'SECRET_KEY'` whenever my app tries to access any config value that's defined on the parent class. Values defined directly on `DevelopmentConfig` (like `DEBUG`) work fine, but anything inherited from `BaseConfig` is just gone.
+
+This pattern has worked for years and is literally how the Flask docs recommend doing config for different environments. I have three config classes (dev, staging, prod) all inheriting shared settings from a base — it all broke overnight.
+
+I thought maybe it was a Python version thing since I also updated from 3.11 to 3.12 recently, but I tested with 3.11 and same issue. Could this be related to some change in how Python handles class attributes? Or maybe a dependency update changed something?
+
+This is a pretty critical regression — my whole deployment pipeline is blocked until I work around this by duplicating all the base settings into each environment class, which defeats the whole purpose of inheritance.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-d5c17769 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-d5c17769 bash -c "cd /repo && python3 -m pytest tests/test_config.py::test_config_from_class -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-d5c17769 bash -c "cd /repo && python3 -m pytest tests/test_config.py::test_config_from_class -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-config_dict_support-api_contract-fcdfb5b2_gpt-5.4__i0qiha7/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
